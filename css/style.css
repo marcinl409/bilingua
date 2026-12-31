@@ -1,0 +1,143 @@
+/* Zmienne CSS dla motywów */
+:root {
+    --bg-main: #ffffff;
+    --bg-secondary: #f8fafc;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --highlight-bg: #eff6ff;
+    --highlight-border: #3b82f6;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --toolbar-bg: rgba(255, 255, 255, 0.92);
+}
+
+[data-theme="sepia"] {
+    --bg-main: #f4ecd8;
+    --bg-secondary: #ebe0c5;
+    --bg-card: #f8f2e4;
+    --text-main: #3d3124;
+    --text-muted: #7a6855;
+    --border-color: #dcd0b3;
+    --highlight-bg: #e6d6b0;
+    --highlight-border: #9c7a4c;
+    --accent: #8c6239;
+    --accent-hover: #704d2b;
+    --toolbar-bg: rgba(244, 236, 216, 0.94);
+}
+
+[data-theme="dark"] {
+    --bg-main: #121212;
+    --bg-secondary: #1a1a1a;
+    --bg-card: #1e1e1e;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border-color: #2d2d2d;
+    --highlight-bg: #1e293b;
+    --highlight-border: #60a5fa;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --toolbar-bg: rgba(18, 18, 18, 0.92);
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.font-reader-serif {
+    font-family: 'Lora', Georgia, serif;
+}
+
+.font-reader-sans {
+    font-family: 'Inter', sans-serif;
+}
+
+.theme-card {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+}
+
+.theme-secondary {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+.theme-toolbar {
+    background-color: var(--toolbar-bg);
+    border-color: var(--border-color);
+    backdrop-filter: blur(10px);
+}
+
+.theme-text-muted {
+    color: var(--text-muted);
+}
+
+.theme-border {
+    border-color: var(--border-color);
+}
+
+/* Podświetlenie aktywnego akapitu */
+.paragraph-row.active-row {
+    background-color: var(--highlight-bg);
+    border-left-color: var(--highlight-border);
+}
+
+.paragraph-col.active-col {
+    background-color: var(--highlight-bg);
+    border-left-color: var(--highlight-border);
+}
+
+/* Efekt zamazania tłumaczenia do nauki języka */
+.blur-translation {
+    filter: blur(6px);
+    user-select: none;
+    cursor: pointer;
+    transition: filter 0.25s ease;
+}
+
+.blur-translation:hover,
+.blur-translation.revealed {
+    filter: blur(0px);
+    user-select: text;
+}
+
+/* Strefa drag & drop */
+.drop-zone.drag-over {
+    border-color: var(--accent) !important;
+    background-color: var(--highlight-bg) !important;
+}
+
+/* Pasek przewijania */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* Ukrycie akcji akapitu do momentu najechania */
+.para-actions {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.para-cell:hover .para-actions,
+.para-cell:focus-within .para-actions {
+    opacity: 1;
+}
+@media (max-width: 768px) {
+    .para-actions {
+        opacity: 0.7;
+    }
+}

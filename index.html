@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilingua — Równoległy Czytnik Książek</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (bezszeryfowa) i Lora (szeryfowa do czytania) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Ikony Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Górny pasek narzędzi -->
+    <header class="sticky top-0 z-40 border-b theme-toolbar px-3 sm:px-6 py-2.5 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Logo i powrót do wyboru plików -->
+            <div class="flex items-center gap-3">
+                <button id="btn-home" title="Ekran ładowania plików" class="flex items-center gap-2 font-semibold text-lg tracking-tight hover:opacity-80 transition">
+                    <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white" style="background-color: var(--accent);">
+                        <i data-lucide="book-open-text" class="w-4 h-4"></i>
+                    </span>
+                    <span class="hidden sm:inline">Bilingua</span>
+                </button>
+                <span id="book-title-badge" class="hidden text-xs px-2.5 py-1 rounded-full theme-secondary border theme-text-muted truncate max-w-[160px] md:max-w-[260px]"></span>
+            </div>
+
+            <!-- Kontrolki czytania (widoczne głównie w trybie czytania) -->
+            <div id="reader-controls" class="hidden flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <!-- Tryb wyświetlania -->
+                <div class="flex items-center rounded-lg border theme-border p-0.5 theme-secondary">
+                    <button id="mode-aligned" title="Akapit obok akapitu" class="px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition">
+                        <i data-lucide="rows-3" class="w-3.5 h-3.5"></i>
+                        <span class="hidden lg:inline">Akapity</span>
+                    </button>
+                    <button id="mode-columns" title="Dwie niezależne kolumny" class="px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition">
+                        <i data-lucide="columns-2" class="w-3.5 h-3.5"></i>
+                        <span class="hidden lg:inline">Kolumny</span>
+                    </button>
+                </div>
+
+                <!-- Przełącznik synchronizacji przewijania (tylko dla trybu kolumn) -->
+                <button id="btn-sync-scroll" title="Synchronizuj przewijanie obu kolumn" class="hidden px-2.5 py-1.5 rounded-lg border theme-border text-xs font-medium flex items-center gap-1.5 transition hover:opacity-80">
+                    <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                    <span class="hidden xl:inline">Sync przewijania</span>
+                </button>
+
+                <!-- Rozmiar czcionki -->
+                <div class="flex items-center rounded-lg border theme-border theme-secondary">
+                    <button id="btn-font-dec" title="Zmniejsz czcionkę" class="px-2.5 py-1 text-xs font-bold hover:opacity-70 transition">A-</button>
+                    <span id="font-size-label" class="text-[11px] theme-text-muted px-1 min-w-[28px] text-center">18</span>
+                    <button id="btn-font-inc" title="Zwiększ czcionkę" class="px-2.5 py-1 text-xs font-bold hover:opacity-70 transition">A+</button>
+                </div>
+
+                <!-- Krój czcionki -->
+                <button id="btn-font-family" title="Zmień krój czcionki (Szeryfowa / Bezszeryfowa)" class="px-2.5 py-1.5 rounded-lg border theme-border theme-secondary text-xs font-medium hover:opacity-80 transition">
+                    <span id="font-family-label">Szeryfowa</span>
+                </button>
+
+                <!-- Ukrywanie / pokazywanie tłumaczenia -->
+                <button id="btn-toggle-blur" title="Ukryj/pokaż tłumaczenie (tryb nauki)" class="px-2.5 py-1.5 rounded-lg border theme-border theme-secondary text-xs font-medium flex items-center gap-1.5 hover:opacity-80 transition">
+                    <i id="blur-icon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline" id="blur-label">Ukryj tłumaczenie</span>
+                </button>
+
+                <!-- Motywy kolorystyczne -->
+                <div class="flex items-center gap-1 rounded-lg border theme-border p-1 theme-secondary">
+                    <button data-set-theme="light" title="Motyw jasny" class="w-5 h-5 rounded-full bg-white border border-slate-300 transition hover:scale-110"></button>
+                    <button data-set-theme="sepia" title="Motyw sepia" class="w-5 h-5 rounded-full bg-[#f4ecd8] border border-[#c9b790] transition hover:scale-110"></button>
+                    <button data-set-theme="dark" title="Motyw ciemny" class="w-5 h-5 rounded-full bg-[#1e1e1e] border border-slate-600 transition hover:scale-110"></button>
+                </div>
+            </div>
+
+            <!-- Motywy widoczne na ekranie startowym -->
+            <div id="home-theme-switcher" class="flex items-center gap-1.5 rounded-lg border theme-border p-1 theme-secondary">
+                <button data-set-theme="light" title="Motyw jasny" class="w-5 h-5 rounded-full bg-white border border-slate-300 transition hover:scale-110"></button>
+                <button data-set-theme="sepia" title="Motyw sepia" class="w-5 h-5 rounded-full bg-[#f4ecd8] border border-[#c9b790] transition hover:scale-110"></button>
+                <button data-set-theme="dark" title="Motyw ciemny" class="w-5 h-5 rounded-full bg-[#1e1e1e] border border-slate-600 transition hover:scale-110"></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Główna zawartość -->
+    <main class="flex-1 flex flex-col">
+
+        <!-- EKRAN 1: Wczytywanie plików -->
+        <section id="upload-view" class="flex-1 flex items-center justify-center p-4 sm:p-8">
+            <div class="w-full max-w-4xl">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Czytaj książki równolegle</h1>
+                    <p class="theme-text-muted text-sm sm:text-base max-w-xl mx-auto">
+                        Wgraj tę samą książkę w dwóch językach jako pliki <strong>.txt</strong>. Aplikacja ułoży je akapit obok akapitu i zapamięta Twoje miejsce czytania.
+                    </p>
+                </div>
+
+                <!-- Dwie strefy wczytywania plików -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <!-- Lewy panel: Oryginał -->
+                    <div id="drop-left" class="drop-zone theme-card border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition cursor-pointer hover:border-blue-400 flex flex-col items-center justify-center min-h-[220px]">
+                        <input type="file" id="file-left" accept=".txt,text/plain" class="hidden">
+                        <div class="w-12 h-12 rounded-xl theme-secondary flex items-center justify-center mb-4">
+                            <i data-lucide="file-text" class="w-6 h-6" style="color: var(--accent);"></i>
+                        </div>
+                        <span class="text-xs font-semibold uppercase tracking-wider theme-text-muted mb-1">Lewy panel</span>
+                        <h2 class="text-lg font-semibold mb-2">Oryginał (Język obcy)</h2>
+                        <p id="status-left" class="text-sm theme-text-muted mb-4">Przeciągnij plik .txt tutaj lub kliknij, aby wybrać</p>
+                        <button type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-white transition" style="background-color: var(--accent);">
+                            Wybierz plik oryginału
+                        </button>
+                    </div>
+
+                    <!-- Prawy panel: Tłumaczenie -->
+                    <div id="drop-right" class="drop-zone theme-card border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition cursor-pointer hover:border-blue-400 flex flex-col items-center justify-center min-h-[220px]">
+                        <input type="file" id="file-right" accept=".txt,text/plain" class="hidden">
+                        <div class="w-12 h-12 rounded-xl theme-secondary flex items-center justify-center mb-4">
+                            <i data-lucide="languages" class="w-6 h-6" style="color: var(--accent);"></i>
+                        </div>
+                        <span class="text-xs font-semibold uppercase tracking-wider theme-text-muted mb-1">Prawy panel</span>
+                        <h2 class="text-lg font-semibold mb-2">Tłumaczenie (np. Polski)</h2>
+                        <p id="status-right" class="text-sm theme-text-muted mb-4">Przeciągnij plik .txt tutaj lub kliknij, aby wybrać</p>
+                        <button type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-white transition" style="background-color: var(--accent);">
+                            Wybierz plik tłumaczenia
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Przyciski akcji -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button id="btn-start-reading" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl font-medium text-sm text-white transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm" style="background-color: var(--accent);">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        Rozpocznij czytanie
+                    </button>
+                    <button id="btn-load-sample" class="w-full sm:w-auto px-6 py-3 rounded-xl font-medium text-sm border theme-border theme-card hover:opacity-80 transition flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        Załaduj przykładowy tekst (Mały Książę IT / PL)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EKRAN 2: Czytnik -->
+        <section id="reader-view" class="hidden flex-1 flex flex-col">
+            <!-- Pasek postępu i informacji -->
+            <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3 pb-1 flex items-center justify-between text-xs theme-text-muted">
+                <div class="flex items-center gap-3">
+                    <span id="label-left-name" class="font-medium truncate max-w-[140px] sm:max-w-[220px]"></span>
+                    <span>/</span>
+                    <span id="label-right-name" class="font-medium truncate max-w-[140px] sm:max-w-[220px]"></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="progress-indicator">Akapit: —</span>
+                </div>
+            </div>
+
+            <!-- TRYB 1: Akapit obok akapitu -->
+            <div id="aligned-container" class="max-w-6xl w-full mx-auto px-2 sm:px-6 py-4 space-y-2 pb-24 font-reader-serif">
+                <!-- Wiersze generowane dynamicznie przez JS -->
+            </div>
+
+            <!-- TRYB 2: Dwie niezależne kolumny -->
+            <div id="columns-container" class="hidden flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 py-4 pb-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-[calc(100vh-145px)]">
+                    <div id="col-left-scroll" class="theme-card border rounded-2xl p-5 sm:p-7 overflow-y-auto space-y-4 font-reader-serif">
+                        <!-- Lewa kolumna -->
+                    </div>
+                    <div id="col-right-scroll" class="theme-card border rounded-2xl p-5 sm:p-7 overflow-y-auto space-y-4 font-reader-serif">
+                        <!-- Prawa kolumna -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Dyskretne powiadomienie (toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-medium text-white shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" style="background-color: var(--text-main); color: var(--bg-main);">
+        Powiadomienie
+    </div>
+
+    <script src="js/sample-data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
