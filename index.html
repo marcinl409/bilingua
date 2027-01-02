@@ -13,6 +13,7 @@
     <!-- Ikony Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/glossary.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -75,6 +76,12 @@
                     <button data-set-theme="dark" title="Motyw ciemny" class="w-5 h-5 rounded-full bg-[#1e1e1e] border border-slate-600 transition hover:scale-110"></button>
                 </div>
             </div>
+
+            <!-- Słowniczek -->
+            <button id="btn-glossary" title="Otwórz słowniczek" class="px-2.5 py-1.5 rounded-lg border theme-border theme-secondary text-xs font-medium flex items-center gap-1.5 hover:opacity-80 transition ml-auto">
+                <i data-lucide="book-a" class="w-3.5 h-3.5"></i>
+                <span>Słowniczek (<span id="glossary-count">0</span>)</span>
+            </button>
 
             <!-- Motywy widoczne na ekranie startowym -->
             <div id="home-theme-switcher" class="flex items-center gap-1.5 rounded-lg border theme-border p-1 theme-secondary">
@@ -177,6 +184,66 @@
 
     </main>
 
+    <!-- Słowniczek: przycisk przy zaznaczonym słowie -->
+    <button id="btn-add-selection" type="button" class="btn-primary" hidden>+ Do słowniczka</button>
+
+    <!-- Słowniczek: lista wpisów -->
+    <dialog id="glossary-dialog" class="app-dialog" aria-labelledby="glossary-title">
+        <h2 id="glossary-title">Słowniczek</h2>
+        <input id="glossary-search" type="search" placeholder="Szukaj…" aria-label="Szukaj w słowniczku">
+        <p id="glossary-status" class="dialog-status" role="status"></p>
+        <ul id="glossary-list"></ul>
+        <input id="glossary-import-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+        <div class="dialog-actions">
+            <button id="glossary-import" type="button" class="btn-secondary">Importuj CSV</button>
+            <button id="glossary-export" type="button" class="btn-secondary">Eksportuj CSV</button>
+            <button type="button" class="btn-secondary" data-close-dialog>Zamknij</button>
+            <button id="glossary-new" type="button" class="btn-primary">Dodaj słowo</button>
+        </div>
+    </dialog>
+
+    <!-- Słowniczek: dodawanie i edycja wpisu -->
+    <dialog id="entry-dialog" class="app-dialog" aria-labelledby="entry-title">
+        <form id="entry-form">
+            <h2 id="entry-title">Dodaj do słowniczka</h2>
+            <div class="entry-languages">
+                <label>Język słowa
+                    <select id="entry-word-lang"></select>
+                </label>
+                <label>Język tłumaczenia
+                    <select id="entry-translation-lang"></select>
+                </label>
+            </div>
+            <label>Słowo lub wyrażenie
+                <input id="entry-word" type="text" required autocomplete="off">
+            </label>
+            <label>Tłumaczenie
+                <input id="entry-translation" type="text" required autocomplete="off">
+            </label>
+            <div class="suggest">
+                <div class="suggest-controls">
+                    <button id="suggest-btn" type="button" class="btn-secondary" title="Wysyła słowo do serwisu MyMemory">Podpowiedz tłumaczenie</button>
+                </div>
+                <p id="suggest-status" class="dialog-status" role="status"></p>
+                <div id="suggest-list" class="suggest-list"></div>
+            </div>
+            <div id="entry-context" class="entry-context">
+                <span id="entry-context-label" class="theme-text-muted"></span>
+                <p id="entry-context-text"></p>
+            </div>
+            <label>Przykład (z tekstu lub własny, opcjonalnie)
+                <textarea id="entry-example" rows="2"></textarea>
+            </label>
+            <label>Tłumaczenie przykładu (opcjonalnie)
+                <textarea id="entry-example-translation" rows="2"></textarea>
+            </label>
+            <div class="dialog-actions">
+                <button type="button" class="btn-secondary" data-close-dialog>Anuluj</button>
+                <button type="submit" class="btn-primary">Zapisz</button>
+            </div>
+        </form>
+    </dialog>
+
     <!-- Dyskretne powiadomienie (toast) -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-medium text-white shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" style="background-color: var(--text-main); color: var(--bg-main);">
         Powiadomienie
@@ -184,5 +251,8 @@
 
     <script src="js/sample-data.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/glossary.js"></script>
+    <script src="js/glossary-import.js"></script>
+    <script src="js/glossary-suggest.js"></script>
 </body>
 </html>
